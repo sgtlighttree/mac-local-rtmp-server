@@ -2,13 +2,19 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>Local Stream</title>
+    <title>Local RTMP Server</title>
     <link rel="stylesheet" href="./css/style.css" type="text/css">
   </head>
   <body>
-    <div class="mainFrame" id="streams">
+    <div class="panel" id="panel">
+      <header class="bar">
+        <span class="dot" id="status-dot"></span>
+        <span class="title">Local RTMP Server</span>
+        <span class="status" id="status">Starting…</span>
+        <button class="icon-btn quit" title="Quit" aria-label="Quit"></button>
+      </header>
+      <div id="streams"></div>
     </div>
-    <img src="./img/power.svg" title="Quit" class="quit">
   </body>
   <script>
     require('../renderer.js')

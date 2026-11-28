@@ -1,6 +1,7 @@
 const NodeMediaServer = require('node-media-server');
 const getPort = require('get-port');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { app, ipcMain } = require('electron');
@@ -27,8 +28,11 @@ const menubar = Menubar({
   preloadWindow: true,
   browserWindow: {
     width: 400,
-    height: 280,
-    transparent: true,
+    height: 300,
+    resizable: false,
+    vibrancy: 'popover',
+    visualEffectState: 'active',
+    backgroundColor: '#00000000',
     webPreferences: {
       nodeIntegration: true,
       contextIsolation: false,
@@ -47,7 +51,34 @@ function changeMenubarState() {
   );
 }
 
+// The address other devices (phones, cameras) on the network should publish to.
+// Prefers Wi-Fi/Ethernet (en*) and skips link-local and Tailscale/CGNAT ranges.
+function lanIp() {
+  const candidates = [];
+  for (const [name, addrs] of Object.entries(os.networkInterfaces())) {
+    for (const a of addrs || []) {
+      if (a.family !== 'IPv4' || a.internal) continue;
+      if (/^169\.254\./.test(a.address)) continue;
+      if (/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(a.address)) continue;
+      candidates.push({ name, address: a.address });
+    }
+  }
+  candidates.sort((x, y) => /^en/.test(y.name) - /^en/.test(x.name) || x.name.localeCompare(y.name));
+  return candidates.length ? candidates[0].address : '127.0.0.1';
+}
+
+const MIN_HEIGHT = 160;
+const MAX_HEIGHT = 560;
+
 ipcMain.handle('app-path', () => app.getAppPath());
+ipcMain.handle('lan-ip', () => lanIp());
+ipcMain.on('resize', (_event, height) => {
+  const win = menubar.window;
+  if (!win) return;
+  const h = Math.max(MIN_HEIGHT, Math.min(MAX_HEIGHT, Math.round(height)));
+  const [w, current] = win.getSize();
+  if (h !== current) win.setSize(w, h);
+});
 ipcMain.on('quit', () => app.quit());
 ipcMain.on('error', (_event, err) => console.error(err));
 

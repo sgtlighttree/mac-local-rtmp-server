@@ -1,36 +1,61 @@
 {
   "name": "mac-local-rtmp-server",
   "productName": "Local RTMP Server",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Local streaming server for macOS",
   "main": "main.js",
   "build": {
     "appId": "me.sallar.localRtmpServer",
+    "productName": "Local RTMP Server",
+    "files": [
+      "main.js",
+      "renderer.js",
+      "assets/**/*",
+      "package.json"
+    ],
     "mac": {
-      "category": "public.app-category.video"
+      "category": "public.app-category.video",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "LSUIElement": true
+      }
     }
   },
   "dependencies": {
-    "electron-context-menu": "^0.9.1",
+    "electron-context-menu": "3.6.1",
     "filesize": "^3.6.1",
-    "get-port": "^4.0.0",
-    "lodash": "^4.17.13",
-    "menubar": "^6.0.6",
-    "node-media-server": "^1.2.7",
-    "shortid": "^2.2.8"
+    "get-port": "^5.1.1",
+    "lodash": "^4.17.23",
+    "menubar": "9.5.3",
+    "node-media-server": "2.7.4"
   },
   "devDependencies": {
-    "electron": "^5.0.6",
-    "electron-builder": "^20.44.4"
+    "electron": "45.3.2",
+    "electron-builder": "26.18.1"
   },
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder -p always",
+    "dist": "electron-builder -p never",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sallar/mac-local-rtmp-server.git"
+    "url": "git+https://github.com/sgtlighttree/mac-local-rtmp-server.git"
   },
   "keywords": [
     "rtmp",
@@ -43,7 +68,7 @@
   "author": "Sallar Kaboli <sallar.kaboli@gmail.com>",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/sallar/mac-local-rtmp-server/issues"
+    "url": "https://github.com/sgtlighttree/mac-local-rtmp-server/issues"
   },
-  "homepage": "https://github.com/sallar/mac-local-rtmp-server#readme"
+  "homepage": "https://github.com/sgtlighttree/mac-local-rtmp-server#readme"
 }

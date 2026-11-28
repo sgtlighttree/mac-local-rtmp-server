@@ -1,32 +1,19 @@
-const { ipcRenderer, remote, clipboard } = require('electron');
+const { ipcRenderer, clipboard } = require('electron');
 const template = require('lodash/template');
 const fs = require('fs');
 const path = require('path');
 const filesize = require('filesize');
-const shortid = require('shortid');
+const crypto = require('crypto');
 
-const randomStreamKey = shortid.generate();
-const streamsTemplate = template(
-  fs.readFileSync(
-    path.join(remote.app.getAppPath(), 'assets/streams.ejs'),
-    'utf8'
-  )
-);
+const randomStreamKey = crypto.randomBytes(6).toString('base64url');
+let streamsTemplate = null;
 const streamsContainer = document.getElementById('streams');
 
 function fetchStreamInfo(port = 8000) {
+  if (!streamsTemplate) return;
   fetch(`http://localhost:${port}/api/streams`)
     .then(res => res.json())
     .then(res => {
-      console.log(
-        Object.assign({}, res, {
-          rtmpUri: 'rtmp://127.0.0.1/live',
-          randomStreamKey,
-          tools: {
-            filesize
-          }
-        })
-      );
       streamsContainer.innerHTML = streamsTemplate(
         Object.assign({}, res, {
           rtmpUri: 'rtmp://127.0.0.1/live',
@@ -44,11 +31,12 @@ function fetchStreamInfo(port = 8000) {
           clipboard.writeText(text);
         });
       });
-    });
+    })
+    .catch(err => ipcRenderer.send('error', String(err)));
 }
 
 document.querySelector('.quit').addEventListener('click', () => {
-  remote.app.quit();
+  ipcRenderer.send('quit');
 });
 
 ipcRenderer.on('port-ready', (e, port) => {
@@ -56,4 +44,9 @@ ipcRenderer.on('port-ready', (e, port) => {
   setInterval(() => fetchStreamInfo(port), 5000);
 });
 
-ipcRenderer.send('app-ready');
+ipcRenderer.invoke('app-path').then(appPath => {
+  streamsTemplate = template(
+    fs.readFileSync(path.join(appPath, 'assets/streams.ejs'), 'utf8')
+  );
+  ipcRenderer.send('app-ready');
+});

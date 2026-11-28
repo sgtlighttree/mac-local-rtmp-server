@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>Local RTMP Player</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+      video { width: 100%; height: 100%; object-fit: contain; }
+    </style>
+  </head>
+  <body>
+    <video id="v" autoplay muted playsinline></video>
+    <script>
+      // WebKit plays HLS natively. Retries until the playlist exists, and
+      // reloads if the publisher drops and comes back.
+      const stream = new URLSearchParams(location.search).get('stream') || 'live/stream';
+      const src = '/' + stream.replace(/^\/+/, '') + '/index.m3u8';
+      const v = document.getElementById('v');
+      function load() {
+        fetch(src, { method: 'HEAD', cache: 'no-store' })
+          .then(r => {
+            if (!r.ok) throw new Error(r.status);
+            v.src = src + '?t=' + Date.now();
+            v.play().catch(() => {});
+          })
+          .catch(() => setTimeout(load, 2000));
+      }
+      v.addEventListener('error', () => setTimeout(load, 2000));
+      v.addEventListener('ended', () => setTimeout(load, 2000));
+      load();
+    </script>
+  </body>
+</html>

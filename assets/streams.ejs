@@ -18,6 +18,24 @@
               </a>
             </div>
           </li>
+          <% if (hls) { %>
+          <li><strong>Browser input:</strong>
+            <div class="copyable no-title">
+              <code><%= httpBase %>/player.html?stream=live/<%= streamKey %></code>
+              <a href="#" class="copy" title="Copy">
+                <img src="./img/copy.svg" />
+              </a>
+            </div>
+          </li>
+          <li><strong>HLS:</strong>
+            <div class="copyable no-title">
+              <code><%= httpBase %>/live/<%= streamKey %>/index.m3u8</code>
+              <a href="#" class="copy" title="Copy">
+                <img src="./img/copy.svg" />
+              </a>
+            </div>
+          </li>
+          <% } %>
         </ul>
       <% }) %>
     </div>

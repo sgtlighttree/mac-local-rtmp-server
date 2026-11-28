@@ -27,7 +27,7 @@ const menubar = Menubar({
   preloadWindow: true,
   browserWindow: {
     width: 400,
-    height: 200,
+    height: 280,
     transparent: true,
     webPreferences: {
       nodeIntegration: true,
@@ -52,9 +52,16 @@ ipcMain.on('quit', () => app.quit());
 ipcMain.on('error', (_event, err) => console.error(err));
 
 (async () => {
-  const port = await getPort();
+  // Prefer a stable port so pasted URLs survive relaunches.
+  const port = await getPort({ port: [8000, 8001, 8002, 8080] });
   const mediaroot = path.join(app.getPath('userData'), 'media');
   fs.mkdirSync(mediaroot, { recursive: true });
+  // Served at http://localhost:<port>/player.html?stream=live/<key>. Muted so
+  // WebKit autoplays it (e.g. a browser input in a switcher).
+  fs.copyFileSync(
+    path.join(ASSET_PATH, 'player.html'),
+    path.join(mediaroot, 'player.html')
+  );
 
   const config = {
     rtmp: {
@@ -102,7 +109,7 @@ ipcMain.on('error', (_event, err) => console.error(err));
   menubar.on('ready', changeMenubarState);
 
   ipcMain.on('app-ready', event => {
-    event.sender.send('port-ready', port);
+    event.sender.send('port-ready', { port, hls: Boolean(ffmpegPath) });
   });
 
   try {

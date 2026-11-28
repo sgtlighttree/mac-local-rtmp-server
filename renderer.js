@@ -9,7 +9,7 @@ const randomStreamKey = crypto.randomBytes(6).toString('base64url');
 let streamsTemplate = null;
 const streamsContainer = document.getElementById('streams');
 
-function fetchStreamInfo(port = 8000) {
+function fetchStreamInfo(port, hls) {
   if (!streamsTemplate) return;
   fetch(`http://localhost:${port}/api/streams`)
     .then(res => res.json())
@@ -18,6 +18,8 @@ function fetchStreamInfo(port = 8000) {
         Object.assign({}, res, {
           rtmpUri: 'rtmp://127.0.0.1/live',
           randomStreamKey,
+          httpBase: `http://localhost:${port}`,
+          hls,
           tools: {
             filesize
           }
@@ -39,9 +41,9 @@ document.querySelector('.quit').addEventListener('click', () => {
   ipcRenderer.send('quit');
 });
 
-ipcRenderer.on('port-ready', (e, port) => {
-  fetchStreamInfo(port);
-  setInterval(() => fetchStreamInfo(port), 5000);
+ipcRenderer.on('port-ready', (e, { port, hls }) => {
+  fetchStreamInfo(port, hls);
+  setInterval(() => fetchStreamInfo(port, hls), 5000);
 });
 
 ipcRenderer.invoke('app-path').then(appPath => {

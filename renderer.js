@@ -1,4 +1,4 @@
-const { ipcRenderer, clipboard } = require('electron');
+const { ipcRenderer } = require('electron');
 const _ = require('lodash');
 const fs = require('fs');
 const path = require('path');
@@ -81,7 +81,7 @@ container.addEventListener('click', e => {
   const btn = e.target.closest('.copy');
   if (!btn) return;
   e.preventDefault();
-  clipboard.writeText(btn.dataset.copy);
+  ipcRenderer.invoke('copy', btn.dataset.copy);
   copied = { text: btn.dataset.copy, until: Date.now() + 1200 };
   markCopied();
   setTimeout(() => {

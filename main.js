@@ -4,7 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
-const { app, ipcMain } = require('electron');
+const { app, ipcMain, clipboard } = require('electron');
 const { menubar: Menubar } = require('menubar');
 
 require('electron-context-menu')();
@@ -72,6 +72,8 @@ const MAX_HEIGHT = 560;
 
 ipcMain.handle('app-path', () => app.getAppPath());
 ipcMain.handle('lan-ip', () => lanIp());
+// Clipboard lives in main: the renderer's electron.clipboard is unavailable here.
+ipcMain.handle('copy', (_event, text) => clipboard.writeText(String(text)));
 ipcMain.on('resize', (_event, height) => {
   const win = menubar.window;
   if (!win) return;

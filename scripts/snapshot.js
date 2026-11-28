@@ -62,6 +62,7 @@ app.whenReady().then(async () => {
   });
 
   ipcMain.handle('app-path', () => root);
+  ipcMain.handle('copy', (_e, t) => require('electron').clipboard.writeText(t));
   ipcMain.handle('lan-ip', () => '192.168.1.10');
   ipcMain.on('app-ready', e => e.sender.send('port-ready', { port: httpPort, hls: true }));
   ipcMain.on('resize', (_e, h) =>

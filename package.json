@@ -29,7 +29,7 @@
           ]
         }
       ],
-      "identity": "-",
+      "identity": "MediaSheet Local Signing",
       "hardenedRuntime": false,
       "extendInfo": {
         "LSUIElement": true

@@ -5,7 +5,7 @@
   "description": "Local streaming server for macOS",
   "main": "main.js",
   "build": {
-    "appId": "me.sallar.localRtmpServer",
+    "appId": "com.sgtlighttree.localRtmpServer",
     "productName": "Local RTMP Server",
     "files": [
       "main.js",
